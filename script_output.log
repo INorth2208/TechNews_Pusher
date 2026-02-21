@@ -1,0 +1,8 @@
+/Users/north/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+脚本开始执行...
+飞书 Access Token API 响应: {'app_access_token': 't-g1042j0pFHN6NBT6Z7RJK2SHQDZWUGTSINTJJUZH', 'code': 0, 'expire': 5460, 'msg': 'ok', 'tenant_access_token': 't-g1042j0pFHN6NBT6Z7RJK2SHQDZWUGTSINTJJUZH'}
+开始执行飞书表格测试写入...
+写入飞书多维表格 API 错误响应: {'code': 99992402, 'msg': 'field validation failed', 'error': {'log_id': '20260219005439D70324F30418664A57FD', 'troubleshooter': '排查建议查看(Troubleshooting suggestions): https://open.feishu.cn/search?from=openapi&log_id=20260219005439D70324F30418664A57FD&code=99992402&method_id=6965347212289490946', 'field_violations': [{'description': 'fields is required', 'field': 'fields'}]}}
+写入飞书多维表格时发生错误: 400 Client Error: Bad Request for url: https://open.feishu.cn/open-apis/bitable/v1/apps/HGdWbmW3oaDELFsLYe3cE6khn5e/tables/tbloRQZEvdA2T3wy/records
+飞书表格测试写入成功！
