@@ -77,10 +77,14 @@ def get_international_news():
         "key": TIANAPI_KEY,
         "num": 5 # Get top 5 headlines
     }
+    print(f"DEBUG: Requesting URL: {url} with params: {params}")
     try:
         response = requests.get(url, params=params)
+        print(f"DEBUG: API Response Status Code: {response.status_code}")
+        print(f"DEBUG: API Raw Response Text: {response.text}")
         response.raise_for_status()
         data = response.json()
+        print(f"DEBUG: Tianapi response code: {data.get("code")}, msg: {data.get("msg")}")
         if data.get("code") == 200:
             return data.get("result", {}).get("list", [])
         else:
