@@ -26,7 +26,7 @@ jobs:
 
     - name: Run fetch_international_news.py
       env:
-        THENEWSAPI_KEY: ${{ secrets.THENEWSAPI_KEY }}
+        TIANAPI_KEY: ${{ secrets.TIANAPI_KEY }}
         SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
         FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
       run: python fetch_international_news.py

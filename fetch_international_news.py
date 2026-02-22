@@ -5,7 +5,7 @@ import datetime
 import time
 
 # --- Configuration ---
-THENEWSAPI_KEY = os.environ.get("THENEWSAPI_KEY")
+TIANAPI_KEY = os.environ.get("TIANAPI_KEY")
 SERVERCHAN_SENDKEY = os.environ.get("SERVERCHAN_SENDKEY")
 FEISHU_WEBHOOK = os.environ.get("FEISHU_WEBHOOK")
 
@@ -13,8 +13,8 @@ FEISHU_WEBHOOK = os.environ.get("FEISHU_WEBHOOK")
 def check_env_vars():
     """Checks if all necessary environment variables are set."""
     missing_vars = []
-    if not THENEWSAPI_KEY:
-        missing_vars.append("THENEWSAPI_KEY")
+    if not TIANAPI_KEY:
+        missing_vars.append("TIANAPI_KEY")
     if not SERVERCHAN_SENDKEY:
         missing_vars.append("SERVERCHAN_SENDKEY")
     if not FEISHU_WEBHOOK:
@@ -71,23 +71,25 @@ def push_to_feishu(title, content):
 
 # --- Main Logic ---
 def get_international_news():
-    """Fetches international news from The News API."""
-    url = "https://api.thenewsapi.com/v1/news/headlines"
+    """Fetches international news from Tianapi."""
+    url = "https://apis.tianapi.com/world/index"
     params = {
-        "api_token": THENEWSAPI_KEY,
-        "language": "en", # English news
-        "locale": "us,gb,ca,au", # Example locales: US, Great Britain, Canada, Australia
-        "limit": 5 # Get top 5 headlines
+        "key": TIANAPI_KEY,
+        "num": 5 # Get top 5 headlines
     }
     try:
         response = requests.get(url, params=params)
         response.raise_for_status()
         data = response.json()
-        return data.get("data", [])
+        if data.get("code") == 200:
+            return data.get("result", [])
+        else:
+            print(f"Error from Tianapi: {data.get('msg', 'Unknown error')}")
+            return []
     except requests.exceptions.RequestException as e:
-        print(f"Error fetching international news: {e}")
+        print(f"Error fetching international news from Tianapi: {e}")
         if hasattr(e, 'response') and e.response is not None:
-            print(f"The News API response: {e.response.text}")
+            print(f"Tianapi response: {e.response.text}")
         return []
 
 def main():
@@ -105,9 +107,12 @@ def main():
 
     for i, item in enumerate(news_items):
         title = item.get("title", "No Title")
+        # Tianapi's world news API response structure (based on other Tianapi APIs)
+        # usually has 'digest' and 'url' fields.
+        # If 'url' is not present, we default to '#'.
         url = item.get("url", "#")
-        snippet = item.get("snippet", "No snippet available.")
-        news_report_content.append(f"{i+1}. {title}\n{snippet}\n链接: {url}\n")
+        digest = item.get("digest", "No digest available.")
+        news_report_content.append(f"{i+1}. {title}\\n{digest}\\n链接: {url}\\n")
 
     full_content = "\n".join(news_report_content)
 
