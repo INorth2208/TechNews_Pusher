@@ -2,50 +2,97 @@ import requests
 import json
 import sys
 import os
+from openai import OpenAI
+import datetime
 
-# 测试配置：请在此处填入您的 Server酱 Turbo 版密匙
-# 让代码去云端的“保险箱”里找钥匙，而不是写在明面上
-SERVERCHAN_SENDKEY = os.environ.get("SERVERCHAN_SENDKEY") 
+# --- 环境变量配置（保险箱模式）---
+TIANAPI_KEY = os.environ.get("TIANAPI_KEY")
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY")
+SERVERCHAN_SENDKEY = os.environ.get("SERVERCHAN_SENDKEY")
+FEISHU_WEBHOOK = os.environ.get("FEISHU_WEBHOOK")
 
-def fetch_v2ex_hot_topics():
+def check_env_vars():
+    if not TIANAPI_KEY:
+        print("错误：环境变量 TIANAPI_KEY 未设置。请设置天聚数行的 API Key。")
+        sys.exit(1)
+    if not DEEPSEEK_API_KEY:
+        print("错误：环境变量 DEEPSEEK_API_KEY 未设置。请设置 DeepSeek 的 API Key。")
+        sys.exit(1)
+    if not SERVERCHAN_SENDKEY:
+        print("错误：环境变量 SERVERCHAN_SENDKEY 未设置。请设置 Server酱 的 Key。")
+        sys.exit(1)
+    if not FEISHU_WEBHOOK:
+        print("错误：环境变量 FEISHU_WEBHOOK 未设置。请设置飞书群机器人的 Webhook 地址。")
+        sys.exit(1)
+
+# --- 业务动作一：抓取生肉 ---
+def fetch_douyin_hot_trends():
     """
-    从 V2EX 热门主题 API 获取数据。
+    从天行数据“抖音热搜榜”API 获取前20条热点标题。
     """
-    api_url = "https://www.v2ex.com/api/topics/hot.json"
+    api_url = "https://apis.tianapi.com/douyinhot/index"
+    params = {"key": TIANAPI_KEY}
     try:
-        response = requests.get(api_url, timeout=10)
+        response = requests.get(api_url, params=params, timeout=10)
         response.raise_for_status()  # 检查 HTTP 错误
-        return response.json()
+        data = response.json()
+        if data.get("code") != 200:
+            print(f"天行数据抖音热搜榜 API 返回错误: {data.get('msg', '未知错误')}")
+            return None
+        newslist = data.get("result", {}).get("list", [])
+        titles = [item.get("word", "") for item in newslist[:20]]
+        return titles
     except requests.exceptions.RequestException as e:
-        print(f"请求 V2EX API 失败: {e}")
+        print(f"请求天行数据抖音热搜榜 API 失败: {e}")
         return None
 
-def format_topics_to_markdown(topics):
+# --- 业务动作二：大模型提炼（核心）---
+def analyze_with_deepseek(hot_trends):
     """
-    将 V2EX 热门主题格式化为 Markdown 文本。
+    调用 DeepSeek API 对热点进行提炼。
     """
-    if not topics:
-        return "未能获取到 V2EX 热门主题信息。"
+    if not hot_trends:
+        return "未能获取到抖音热搜数据，无法进行大模型分析。"
 
-    markdown_text = "## 🔥 V2EX 热门主题速递 🔥\n\n"
-    for i, topic in enumerate(topics[:15]): # 提取前 15 条
-        title = topic.get("title", "无标题")
-        url = topic.get("url", "#")
-        markdown_text += f"{i+1}. [{title}]({url})\n"
-    
-    markdown_text += "\n---\n"
-    markdown_text += "💡 **信息来源**：V2EX 热门主题"
-    return markdown_text
+    client = OpenAI(api_key=DEEPSEEK_API_KEY, base_url="https://api.deepseek.com")
+    system_prompt = (
+        "你目前担任北极里MCN机构的王牌内容总监。公司旗下有‘化橘红’、‘健寿堂’等健康养生品牌。"
+        "我将给你今天抖音的前20条热搜。请你以极度敏锐的商业嗅觉，从中挑选出 1-3 条最容易与"
+        "【中医、养生、化橘红、祛湿降火、女性气血】强行结合或蹭热点的条目。如果实在没有合适的，宁缺毋滥。\n"
+        "输出格式要求：\n"
+        "🔥 热点：[热点名称]\n"
+        "💡 爆款跟拍切入点：[用极其接地气、带有网感的语言，给出一条短视频脚本的切入点或文案钩子。]"
+    )
+    user_message = "今天抖音热搜榜前20条如下：\n" + "\n".join([f"- {t}" for t in hot_trends])
 
-def send_to_serverchan(title, content, sendkey):
+    try:
+        response = client.chat.completions.create(
+            model="deepseek-chat",
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_message}
+            ],
+            temperature=0.7,
+            max_tokens=500,
+            top_p=1,
+            frequency_penalty=0,
+            presence_penalty=0
+        )
+        return response.choices[0].message.content
+    except Exception as e:
+        print(f"调用 DeepSeek API 失败: {e}")
+        return "大模型分析失败，请检查 API 配置或网络连接。"
+
+# --- 业务动作三：推送到微信 ---
+def push_to_wechat(title, content):
     """
     通过 Server酱 Turbo 版接口推送消息到微信。
     """
-    if not sendkey:
+    if not SERVERCHAN_SENDKEY:
         print("错误：未配置 Server酱 SENDKEY，无法推送。")
         return
 
-    serverchan_api_url = f"https://sctapi.ftqq.com/{sendkey}.send"
+    serverchan_api_url = f"https://sctapi.ftqq.com/{SERVERCHAN_SENDKEY}.send"
     payload = {
         "title": title,
         "desp": content
@@ -64,17 +111,74 @@ def send_to_serverchan(title, content, sendkey):
     except requests.exceptions.RequestException as e:
         print(f"请求 Server酱 API 失败: {e}")
 
-if __name__ == "__main__":
-    if not SERVERCHAN_SENDKEY and not os.environ.get("SERVERCHAN_SENDKEY"):
-        print("错误：请在脚本中配置 SERVERCHAN_SENDKEY 或通过环境变量设置。")
-        sys.exit(1)
-    
-    # 优先使用环境变量中的密匙，方便 GitHub Actions
-    current_sendkey = os.environ.get("SERVERCHAN_SENDKEY", SERVERCHAN_SENDKEY)
+def push_to_feishu(title, content):
+    """
+    通过飞书群机器人 Webhook 推送消息。
+    """
+    if not FEISHU_WEBHOOK:
+        print("错误：未配置 FEISHU_WEBHOOK，无法推送。")
+        return
 
-    topics = fetch_v2ex_hot_topics()
-    if topics:
-        markdown_content = format_topics_to_markdown(topics)
-        send_to_serverchan("V2EX 热门主题速递", markdown_content, current_sendkey)
+    # 飞书机器人支持 Markdown 格式
+    feishu_content = f"## {title}\n\n{content}"
+    payload = {
+        "msg_type": "interactive",
+        "card": {
+            "config": {
+                "wide_screen_mode": True,
+                "enable_forward": True
+            },
+            "elements": [
+                {
+                    "tag": "div",
+                    "text": {
+                        "content": feishu_content,
+                        "tag": "lark_md"
+                    }
+                }
+            ]
+        }
+    }
+    headers = {
+        "Content-Type": "application/json"
+    }
+    try:
+        response = requests.post(FEISHU_WEBHOOK, headers=headers, data=json.dumps(payload), timeout=10)
+        response.raise_for_status()
+        result = response.json()
+        if result.get("code") == 0:
+            print("消息已成功推送到飞书群。")
+        else:
+            print(f"飞书群机器人推送失败: {result.get('msg')}, 完整响应: {json.dumps(result, ensure_ascii=False)}")
+    except requests.exceptions.RequestException as e:
+        print(f"请求飞书群机器人 API 失败: {e}")
+
+if __name__ == "__main__":
+    check_env_vars()
+
+    print("开始抓取抖音热搜榜...")
+    hot_trends = fetch_douyin_hot_trends()
+
+    if hot_trends:
+        print("抖音热搜榜抓取成功，开始大模型分析...")
+        analysis_result = analyze_with_deepseek(hot_trends)
+        
+        today_date = datetime.date.today().strftime("%Y年%m月%d日")
+        title = f"北极里情报：{today_date} 抖音热点分析"
+        
+        print("大模型分析完成，开始推送消息...")
+        
+        # 物理隔离容错：Server酱 推送
+        try:
+            push_to_wechat(title, analysis_result)
+        except Exception as e:
+            print(f"Server酱 推送过程中发生未预期错误: {e}")
+
+        # 物理隔离容错：飞书推送
+        try:
+            push_to_feishu(title, analysis_result)
+        except Exception as e:
+            print(f"飞书推送过程中发生未预期错误: {e}")
+
     else:
-        print("未能获取 V2EX 热门主题，跳过推送。")
+        print("未能成功抓取抖音热搜榜，跳过后续分析和推送。")

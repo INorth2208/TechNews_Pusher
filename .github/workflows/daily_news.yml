@@ -25,4 +25,7 @@ jobs:
     - name: Run main.py
       env:
         SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+        TIANAPI_KEY: ${{ secrets.TIANAPI_KEY }}
+        DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
       run: python main.py
