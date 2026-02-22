@@ -82,7 +82,7 @@ def get_international_news():
         response.raise_for_status()
         data = response.json()
         if data.get("code") == 200:
-            return data.get("result", [])
+            return data.get("result", {}).get("list", [])
         else:
             print(f"Error from Tianapi: {data.get('msg', 'Unknown error')}")
             return []
@@ -111,8 +111,8 @@ def main():
         # usually has 'digest' and 'url' fields.
         # If 'url' is not present, we default to '#'.
         url = item.get("url", "#")
-        digest = item.get("digest", "No digest available.")
-        news_report_content.append(f"{i+1}. {title}\\n{digest}\\n链接: {url}\\n")
+        description = item.get("description", "No description available.")
+        news_report_content.append(f"{i+1}. {title}\\n{description}\\n链接: {url}\\n")
 
     full_content = "\n".join(news_report_content)
 
