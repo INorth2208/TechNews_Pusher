@@ -29,4 +29,4 @@ jobs:
         TIANAPI_KEY: ${{ secrets.TIANAPI_KEY }}
         SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
         FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
-      run: python fetch_international_news.py
+      run: python src/fetch_international_news.py

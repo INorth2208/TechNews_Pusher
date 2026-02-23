@@ -30,4 +30,4 @@ jobs:
         TIANAPI_KEY: ${{ secrets.TIANAPI_KEY }}
         DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
-      run: python main.py
+      run: python src/main.py
