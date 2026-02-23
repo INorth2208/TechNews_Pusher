@@ -84,9 +84,9 @@ def get_international_news():
         print(f"DEBUG: API Raw Response Text: {response.text}")
         response.raise_for_status()
         data = response.json()
-        print(f"DEBUG: Tianapi response code: {data.get("code")}, msg: {data.get("msg")}")
+        print(f"DEBUG: Tianapi response code: {data.get('code')}, msg: {data.get('msg')}")
         if data.get("code") == 200:
-            return data.get("result", {}).get("list", [])
+            return data.get("result", {}).get("newslist", [])
         else:
             print(f"Error from Tianapi: {data.get('msg', 'Unknown error')}")
             return []
