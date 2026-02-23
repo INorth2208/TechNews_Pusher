@@ -116,7 +116,7 @@ def main():
         # If 'url' is not present, we default to '#'.
         url = item.get("url", "#")
         description = item.get("description", "No description available.")
-        news_report_content.append(f"{i+1}. {title}\\n{description}\\n链接: {url}\\n")
+        news_report_content.append(f"{i+1}. {title}\\n{description}\\n")
 
     full_content = "\n".join(news_report_content)
 
