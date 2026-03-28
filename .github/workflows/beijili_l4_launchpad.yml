@@ -2,62 +2,54 @@ name: 🚀 北极里 L4 全量发射井 (云端定时心跳)
 
 on:
   schedule:
-    # 第一梯队：破晓情报收割 (北京时间 = UTC+8)
-    - cron: '0 22 * * *'   # 北京时间 06:00 (UTC 22:00)
-    - cron: '30 22 * * *'  # 北京时间 06:30 (UTC 22:30)
-    - cron: '0 23 * * *'   # 北京时间 07:00 (UTC 23:00)
-    # 第二梯队：子夜盘点结算 (北京时间 23:30/23:40/23:50)
-    - cron: '30 15 * * *'  # 北京时间 23:30 (UTC 15:30)
-    - cron: '40 15 * * *'  # 北京时间 23:40 (UTC 15:40)
-    - cron: '50 15 * * *'  # 北京时间 23:50 (UTC 15:50)
-  workflow_dispatch:       # 支持手动一键触发
+    - cron: '0 22 * * *'   # BJ 06:00 绿灯区
+    - cron: '30 22 * * *'  # BJ 06:30 黄灯区
+    - cron: '0 23 * * *'   # BJ 07:00 红灯区
+    - cron: '30 15 * * *'  # BJ 23:30 工作日报
+    - cron: '40 15 * * *'  # BJ 23:40 时间线
+    - cron: '50 15 * * *'  # BJ 23:50 财务封账
+  workflow_dispatch:
 
+# 全局环境变量，解决中文括号路径在 Linux shell 中的问题
 env:
-  RUNTIME_DIR: 【龙虾运行空间(Runtime)】
-  OBSIDIAN_DIR: Obsidian
+  RUNTIME: "龙虾运行空间(Runtime)"
+  OBSIDIAN: "Obsidian"
 
 jobs:
   # =============================================
-  # 第一梯队 Job 1: 06:00 绿灯区 RSS 情报
+  # 🟢 06:00 绿灯区 RSS
   # =============================================
   green_zone_rss:
     name: 🟢 绿灯区 RSS 情报收割
     runs-on: ubuntu-latest
     if: github.event.schedule == '0 22 * * *' || github.event_name == 'workflow_dispatch'
     steps:
-      - name: 拉取代码库
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           token: ${{ secrets.GH_PAT }}
-
-      - name: 配置 Python 环境
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: 安装依赖
-        run: |
-          pip install requests python-dotenv feedparser openai zhipuai
-
+      - run: pip install requests python-dotenv feedparser openai zhipuai
       - name: 执行 RSS 抓取
         env:
           ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
           SERVICEHUB_USERNAME: ${{ secrets.SERVICEHUB_USERNAME }}
           SERVICEHUB_PASSTOKEN: ${{ secrets.SERVICEHUB_PASSTOKEN }}
         run: |
-          cd 【龙虾运行空间(Runtime)】
-          python3 src/fetch_green_zone_rss.py || echo "⚠️ RSS 抓取遇到问题，已记录但继续执行"
-
-      - name: 提交情报文件到仓库
+          RDIR="【${RUNTIME}】"
+          cd "$RDIR"
+          python3 src/fetch_green_zone_rss.py || echo "⚠️ RSS 遇到问题，已跳过"
+      - name: 提交
         run: |
           git config user.name "北极里-宝石 Bot"
           git config user.email "bot@beijili.ai"
-          git add Obsidian/ || true
-          git diff --staged --quiet || git commit -m "🟢 [自动] 绿灯区 RSS 情报入库 $(date '+%Y-%m-%d %H:%M')"
+          git add "${OBSIDIAN}/" || true
+          git diff --staged --quiet || git commit -m "🟢 [自动] 绿灯区 RSS 入库 $(date '+%Y-%m-%d %H:%M')"
           git push || true
 
   # =============================================
-  # 第一梯队 Job 2: 06:30 黄灯区天聚
+  # 🟡 06:30 黄灯区天聚
   # =============================================
   yellow_zone_tianapi:
     name: 🟡 黄灯区天聚大盘
@@ -73,22 +65,22 @@ jobs:
       - run: pip install requests python-dotenv
       - name: 执行天聚抓取
         env:
-          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
           SERVICEHUB_USERNAME: ${{ secrets.SERVICEHUB_USERNAME }}
           SERVICEHUB_PASSTOKEN: ${{ secrets.SERVICEHUB_PASSTOKEN }}
         run: |
-          cd 【龙虾运行空间(Runtime)】
-          python3 src/fetch_yellow_zone_tianapi.py || echo "⚠️ 天聚抓取遇到问题，继续执行"
+          RDIR="【${RUNTIME}】"
+          cd "$RDIR"
+          python3 src/fetch_yellow_zone_tianapi.py || echo "⚠️ 天聚遇到问题，已跳过"
       - name: 提交
         run: |
           git config user.name "北极里-宝石 Bot"
           git config user.email "bot@beijili.ai"
-          git add Obsidian/ || true
-          git diff --staged --quiet || git commit -m "🟡 [自动] 黄灯区大盘快讯入库 $(date '+%Y-%m-%d %H:%M')"
+          git add "${OBSIDIAN}/" || true
+          git diff --staged --quiet || git commit -m "🟡 [自动] 黄灯区快讯入库 $(date '+%Y-%m-%d %H:%M')"
           git push || true
 
   # =============================================
-  # 第一梯队 Job 3: 07:00 红灯区竞品雷达
+  # 🔴 07:00 红灯区竞品
   # =============================================
   red_zone_competitor:
     name: 🔴 红灯区竞品热榜
@@ -102,23 +94,24 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install requests python-dotenv
-      - name: 执行竞品搜索雷达
+      - name: 执行竞品雷达
         env:
           SERVICEHUB_USERNAME: ${{ secrets.SERVICEHUB_USERNAME }}
           SERVICEHUB_PASSTOKEN: ${{ secrets.SERVICEHUB_PASSTOKEN }}
         run: |
-          cd 【龙虾运行空间(Runtime)】
-          python3 src/Stream_20_Keyword_Search.py || echo "⚠️ 竞品雷达遇到问题，继续执行"
+          RDIR="【${RUNTIME}】"
+          cd "$RDIR"
+          python3 src/Stream_20_Keyword_Search.py || echo "⚠️ 竞品雷达遇到问题，已跳过"
       - name: 提交
         run: |
           git config user.name "北极里-宝石 Bot"
           git config user.email "bot@beijili.ai"
-          git add Obsidian/ || true
-          git diff --staged --quiet || git commit -m "🔴 [自动] 红灯区竞品雷达入库 $(date '+%Y-%m-%d %H:%M')"
+          git add "${OBSIDIAN}/" || true
+          git diff --staged --quiet || git commit -m "🔴 [自动] 红灯区竞品入库 $(date '+%Y-%m-%d %H:%M')"
           git push || true
 
   # =============================================
-  # 第二梯队 Job 4: 23:30 工作日报
+  # ☀️ 23:30 宝石工作日报
   # =============================================
   daily_report:
     name: ☀️ 宝石工作日报封存
@@ -137,18 +130,19 @@ jobs:
           SERVICEHUB_USERNAME: ${{ secrets.SERVICEHUB_USERNAME }}
           SERVICEHUB_PASSTOKEN: ${{ secrets.SERVICEHUB_PASSTOKEN }}
         run: |
-          cd 【龙虾运行空间(Runtime)】
-          python3 src/cron_00_daily_report.py || echo "⚠️ 日报生成遇到问题"
+          RDIR="【${RUNTIME}】"
+          cd "$RDIR"
+          python3 src/cron_00_daily_report.py || echo "⚠️ 日报遇到问题，已跳过"
       - name: 提交日报
         run: |
           git config user.name "北极里-宝石 Bot"
           git config user.email "bot@beijili.ai"
-          git add Obsidian/ || true
-          git diff --staged --quiet || git commit -m "☀️ [自动] 宝石日终日报封存 $(date '+%Y-%m-%d')"
+          git add "${OBSIDIAN}/" || true
+          git diff --staged --quiet || git commit -m "☀️ [自动] 宝石日报封存 $(date '+%Y-%m-%d')"
           git push || true
 
   # =============================================
-  # 第二梯队 Job 5: 23:40 进化时间线
+  # 🌙 23:40 进化时间线
   # =============================================
   learning_timeline:
     name: 🌙 进化时间线注入
@@ -162,20 +156,21 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install requests python-dotenv
-      - name: 注入进化时间线
+      - name: 注入时间线
         run: |
-          cd 【龙虾运行空间(Runtime)】
-          python3 src/cron_00_learning_timeline.py || echo "⚠️ 时间线注入遇到问题"
+          RDIR="【${RUNTIME}】"
+          cd "$RDIR"
+          python3 src/cron_00_learning_timeline.py || echo "⚠️ 时间线遇到问题，已跳过"
       - name: 提交时间线
         run: |
           git config user.name "北极里-宝石 Bot"
           git config user.email "bot@beijili.ai"
-          git add Obsidian/ || true
-          git diff --staged --quiet || git commit -m "🌙 [自动] AI进化时间线更新 $(date '+%Y-%m-%d')"
+          git add "${OBSIDIAN}/" || true
+          git diff --staged --quiet || git commit -m "🌙 [自动] 进化时间线更新 $(date '+%Y-%m-%d')"
           git push || true
 
   # =============================================
-  # 第二梯队 Job 6: 23:50 财务核算封账
+  # 💰 23:50 冻土财务封账
   # =============================================
   financial_audit:
     name: 💰 冻土财务封账
@@ -194,12 +189,13 @@ jobs:
           SERVICEHUB_USERNAME: ${{ secrets.SERVICEHUB_USERNAME }}
           SERVICEHUB_PASSTOKEN: ${{ secrets.SERVICEHUB_PASSTOKEN }}
         run: |
-          cd 【龙虾运行空间(Runtime)】
-          python3 src/cron_00_financial_audit.py || echo "⚠️ 财务封账遇到问题"
+          RDIR="【${RUNTIME}】"
+          cd "$RDIR"
+          python3 src/cron_00_financial_audit.py || echo "⚠️ 财务封账遇到问题，已跳过"
       - name: 提交账单
         run: |
           git config user.name "北极里-宝石 Bot"
           git config user.email "bot@beijili.ai"
-          git add Obsidian/ || true
-          git diff --staged --quiet || git commit -m "💰 [自动] 冻土财务账单封存 $(date '+%Y-%m-%d')"
+          git add "${OBSIDIAN}/" || true
+          git diff --staged --quiet || git commit -m "💰 [自动] 冻土财务封存 $(date '+%Y-%m-%d')"
           git push || true
