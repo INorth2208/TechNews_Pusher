@@ -1,2 +1,26 @@
-Obsidian/
+.tmp.drivedownload/
+.tmp.driveupload/
+.DS_Store
 BeiJiLi_Brain/
+
+# 屏蔽 Obsidian 大部分内容（私密知识库）
+Obsidian/
+# 但放行脚本自动写入的"情报输出"文件夹，让 Actions 能 commit 回来
+!Obsidian/【宝石(主控中枢)】/
+!Obsidian/【宝石(主控中枢)】/**
+!Obsidian/【冻土(财务算力)】/
+!Obsidian/【冻土(财务算力)】/**
+!Obsidian/【深海(情报局)】/
+!Obsidian/【深海(情报局)】/**
+!Obsidian/学习资料/
+!Obsidian/学习资料/**
+
+# 屏蔽整个 Runtime，但放行 src/ 代码让 Actions 可以读取并运行
+【龙虾运行空间(Runtime)】/
+!【龙虾运行空间(Runtime)】/src/
+!【龙虾运行空间(Runtime)】/src/**
+
+# 永远屏蔽密钥文件
+.env
+【龙虾运行空间(Runtime)】/.env
+【龙虾运行空间(Runtime)】/tools/.env
