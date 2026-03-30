@@ -97,9 +97,10 @@ if __name__ == "__main__":
         feishu_table_records = []
         
         for trend in trends:
-            title = trend.get("title", "无标题")
-            url = trend.get("url", "#")
-            hot_value = trend.get("hot", "N/A")
+            # TianAPI 抖音热榜结构映射: word -> 标题, hotindex -> 热度
+            title = trend.get("word") or trend.get("title") or "无标题"
+            url = trend.get("url") or f"https://www.douyin.com/search/{title}"
+            hot_value = trend.get("hotindex") or trend.get("hot") or "N/A"
             relevance_score = calculate_relevance_score(title, url)
             
             trends_with_scores.append({
