@@ -11,7 +11,10 @@ import re
 # 北极里深海情报局 - 绿灯区自动化爬虫 v3 (阿冲【选题物料】格式精编版)
 # ==============================================================================
 
-BASE_OBSIDIAN_DIR = "/Users/north/Desktop/Google for Gemini（PoP）/Obsidian"
+# 动态路径适配 (Relative Paths)
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))
+BASE_OBSIDIAN_DIR = os.path.join(PROJECT_ROOT, "Obsidian")
 INTELLIGENCE_BASE = os.path.join(BASE_OBSIDIAN_DIR, "【深海(情报局)】")
 ZHIPU_API_KEY = "d972d5bffeb64db5adcf42e4e24f5f7d.LY0epHt9Nhr7AdGa"
 

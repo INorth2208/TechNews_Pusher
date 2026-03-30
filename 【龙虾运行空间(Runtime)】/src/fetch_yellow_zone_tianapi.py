@@ -10,7 +10,10 @@ from datetime import datetime
 # 核心原则：只抓生肉，全量归档！
 # ==============================================================================
 
-BASE_OBSIDIAN_DIR = "/Users/north/Desktop/Google for Gemini（PoP）/Obsidian"
+# 动态路径适配 (Relative Paths)
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))
+BASE_OBSIDIAN_DIR = os.path.join(PROJECT_ROOT, "Obsidian")
 INTELLIGENCE_BASE = os.path.join(BASE_OBSIDIAN_DIR, "【深海(情报局)】")
 API_KEY = "f69b02444328736481738cf23601a5aa"
 

@@ -4,9 +4,13 @@ import os
 import subprocess
 
 # --- 配置 ---
-OBSIDIAN_DIR = "/Users/north/Desktop/Google for Gemini（PoP）/Obsidian"
+# 动态路径适配 (Relative Paths)
+UTILS_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC_DIR = os.path.dirname(UTILS_DIR)
+RUNTIME_DIR = os.path.dirname(SRC_DIR)
+PROJECT_ROOT = os.path.dirname(RUNTIME_DIR)
+OBSIDIAN_DIR = os.path.join(PROJECT_ROOT, "Obsidian")
 LAUNCHPAD_FILE = os.path.join(OBSIDIAN_DIR, "【宝石(主控中枢)】/L4全自动_Cron定时发射井.md")
-RUNTIME_DIR = "/Users/north/Desktop/Google for Gemini（PoP）/【龙虾运行空间(Runtime)】"
 CRON_MARKER_START = "# --- BEIJILI L4 LAUNCHPAD START ---"
 CRON_MARKER_END = "# --- BEIJILI L4 LAUNCHPAD END ---"
 
