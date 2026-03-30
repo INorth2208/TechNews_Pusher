@@ -16,9 +16,8 @@ Obsidian/
 !Obsidian/学习资料/**
 
 # 屏蔽整个 Runtime，但放行 src/ 代码让 Actions 可以读取并运行
-【龙虾运行空间(Runtime)】/
+【龙虾运行空间(Runtime)】/*
 !【龙虾运行空间(Runtime)】/src/
-!【龙虾运行空间(Runtime)】/src/**
 
 # 永远屏蔽密钥文件
 .env
