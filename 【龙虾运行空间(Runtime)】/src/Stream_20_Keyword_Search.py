@@ -45,17 +45,38 @@ def calculate_relevance_score(title, url):
     return score
 
 def format_hot_trends(trends_with_scores):
-    """格式化为 Markdown"""
+    """格式化为 Markdown - 优先显示关联度高的内容"""
     if not trends_with_scores:
         return "未能获取到热榜信息。"
-    markdown_text = "## 🔥 每日全网热榜 (关键词触发) 🔥\n\n"
-    for i, trend_data in enumerate(trends_with_scores):
+    
+    # 按关联度降序排序，关联度相同时按热度降序
+    sorted_trends = sorted(trends_with_scores, key=lambda x: (x['relevance_score'], str(x['hot'])), reverse=True)
+    
+    matches = [t for t in sorted_trends if t['relevance_score'] > 0]
+    
+    markdown_text = "## 🔴 北极里关键词雷达 (Stream_20) 🔴\n\n"
+    
+    if matches:
+        markdown_text += f"✅ **发现 {len(matches)} 条行业高度关联热点！**\n\n"
+        for i, trend_data in enumerate(matches, 1):
+            title = trend_data.get("title", "无标题")
+            url = trend_data.get("url", "#")
+            hot_value = trend_data.get("hot", "N/A")
+            markdown_text += f"🔥 **{title}**\n   - [点击查看]({url})\n   - 指数: {hot_value} | 关联权重: {trend_data['relevance_score']}\n\n"
+        markdown_text += "---\n### 🌐 其他大盘热点 (Top 20)\n"
+    else:
+        markdown_text += "ℹ️ **今日抖音大盘未发现“养生/化橘红”直接关联爆词。**\n以下为当前大盘 Top 20 热点：\n\n"
+
+    # 限制显示数量，避免刷屏
+    display_list = sorted_trends if matches else sorted_trends[:20]
+    for i, trend_data in enumerate(display_list, 1):
+        if trend_data in matches: continue
         title = trend_data.get("title", "无标题")
         url = trend_data.get("url", "#")
         hot_value = trend_data.get("hot", "N/A")
-        relevance = trend_data.get("relevance_score", 0)
-        markdown_text += f"{i+1}. [{title}]({url}) (热度: {hot_value}, 关联度: {relevance})\n"
-    markdown_text += "\n---\n💡 **北极里 AI 助手提醒**：关联度高的内容已标记，建议作为选题参考。"
+        markdown_text += f"{i}. [{title}]({url}) (指数: {hot_value})\n"
+        
+    markdown_text += "\n---\n💡 **提示**：若雷达未触发，说明当前大盘流量主要在社会/娱乐，建议维持日常更新。"
     return markdown_text
 
 def send_to_feishu(content):
