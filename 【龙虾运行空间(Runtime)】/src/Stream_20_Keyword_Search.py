@@ -124,11 +124,17 @@ if __name__ == "__main__":
         if token:
             send_to_feishu_table(token, feishu_table_records)
             
-        # 结果分发 3: Obsidian 落盘
+        # 结果分发 3: Obsidian 落盘 (使用动态路径以适配云端运行)
         today = datetime.datetime.now().strftime("%Y-%m-%d")
-        output_dir = f"/Users/north/Desktop/Google for Gemini（PoP）/Obsidian/【深海(情报局)】/{today}"
+        
+        # 定位项目根目录
+        current_script_dir = os.path.dirname(os.path.abspath(__file__))
+        project_root = os.path.dirname(os.path.dirname(current_script_dir))
+        
+        output_dir = os.path.join(project_root, "Obsidian", "【深海(情报局)】", today)
+        
         if not os.path.exists(output_dir):
-            os.makedirs(output_dir)
+            os.makedirs(output_dir, exist_ok=True)
             
         filename = f"{today.replace('-','')}_Stream_20_全网关键词热榜_报告.md"
         filepath = os.path.join(output_dir, filename)
