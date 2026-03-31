@@ -1,0 +1,34 @@
+# 260331_Stream_13_SaaS搞钱实录原始物料库
+
+**采集时间**：2026-03-31 21:48（北京时间）
+**执行人**：极夜（深海情报抓取）
+**覆盖渠道**：https://hnrss.org/newest?q=revenue
+
+---
+
+## 物料001 — [OpenAI的六周内广告收入超1亿美元：AI广告新纪元](https://www.reuters.com/business/media-telecom/openais-us-ad-pilot-exceeds-100-million-annualized-revenue-six-weeks-2026-03-26/)
+- **来源**：Hacker News
+- **发布时间**：2026-03-27
+- **原文摘要**：OpenAI在美国的广告试点项目在六周内实现了1亿美元的年收入。
+- **为什么重要**：这标志着AI广告市场的新纪元，为AI公司开辟了新的收入来源。
+- **适合角度**：产品视角
+
+---
+
+## 物料002 — [伊朗因 Hormuz 唯一出口国，石油收入激增](https://financialpost.com/commodities/energy/oil-gas/iran-oil-revenue-soars-hormuz)
+- **来源**：Hacker News
+- **发布时间**：2026-03-26
+- **原文摘要**：由于是 Hormuz 唯一的石油出口国，伊朗的石油收入大幅增加。
+- **为什么重要**：这揭示了地缘政治对能源收入的影响，为能源市场提供了新的视角。
+- **适合角度**：普通人机会视角
+
+---
+
+## 物料003 — [苹果计划在地图服务中引入搜索广告，服务收入增长](https://www.bloomberg.com/news/articles/2026-03-23/apple-is-set-to-add-search-advertising-to-maps-in-services-push)
+- **来源**：Hacker News
+- **发布时间**：2026-03-24
+- **原文摘要**：苹果计划在地图服务中引入搜索广告，以推动服务收入增长。
+- **为什么重要**：这显示了苹果在服务收入上的新策略，为科技公司提供了新的商业模式参考。
+- **适合角度**：产品视角
+
+*原始物料自动化归档完毕。供极夜筛选入选题池使用。*

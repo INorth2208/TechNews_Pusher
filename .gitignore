@@ -4,7 +4,7 @@
 BeiJiLi_Brain/
 
 # 屏蔽 Obsidian 大部分内容（私密知识库）
-Obsidian/
+Obsidian/*
 # 但放行脚本自动写入的"情报输出"文件夹，让 Actions 能 commit 回来
 !Obsidian/【宝石(主控中枢)】/
 !Obsidian/【宝石(主控中枢)】/**
