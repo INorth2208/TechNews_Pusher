@@ -1,6 +1,8 @@
 name: 🚀 北极里 L4 全量发射井 (云端定时心跳)
 
 on:
+  push:
+    branches: [ main ]
   schedule:
     - cron: '0 22 * * *'   # BJ 06:00 绿灯区
     - cron: '30 22 * * *'  # BJ 06:30 黄灯区
