@@ -138,13 +138,13 @@ if __name__ == "__main__":
                 }
             })
         
-        # 结果分发 1: 飞书群
-        send_to_feishu(format_hot_trends(trends_with_scores))
+        # 结果分发 1: 飞书群 (已按 CEO 意见下线)
+        # send_to_feishu(format_hot_trends(trends_with_scores))
         
-        # 结果分发 2: 飞书多维表格
-        token = get_feishu_access_token()
-        if token:
-            send_to_feishu_table(token, feishu_table_records)
+        # 结果分发 2: 飞书多维表格 (已按 CEO 意见下线)
+        # token = get_feishu_access_token()
+        # if token:
+        #     send_to_feishu_table(token, feishu_table_records)
             
         # 结果分发 3: Obsidian 落盘 (使用动态路径以适配云端运行)
         today = datetime.datetime.now().strftime("%Y-%m-%d")
