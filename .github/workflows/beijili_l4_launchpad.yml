@@ -24,7 +24,7 @@ jobs:
   green_zone_rss:
     name: 🟢 绿灯区 RSS 情报收割
     runs-on: ubuntu-latest
-    if: github.event.schedule == '0 22 * * *' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: github.event.schedule == '0 22 * * *' || github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,7 +56,7 @@ jobs:
   yellow_zone_tianapi:
     name: 🟡 黄灯区天聚大盘
     runs-on: ubuntu-latest
-    if: github.event.schedule == '30 22 * * *' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: github.event.schedule == '30 22 * * *' || github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,7 +87,7 @@ jobs:
   red_zone_competitor:
     name: 🔴 红灯区竞品热榜
     runs-on: ubuntu-latest
-    if: github.event.schedule == '0 23 * * *' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: github.event.schedule == '0 23 * * *' || github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -118,7 +118,7 @@ jobs:
   daily_report:
     name: ☀️ 宝石工作日报封存
     runs-on: ubuntu-latest
-    if: github.event.schedule == '30 15 * * *' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: github.event.schedule == '30 15 * * *' || github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4
         with:
